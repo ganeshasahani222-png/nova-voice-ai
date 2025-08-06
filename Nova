@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Nova AI Voice Assistant</title>
+  </head>
+  <body>
+    <h2>🎤 Nova AI Voice Assistant</h2>
+    <button onclick="startListening()">🎙️ Speak</button>
+    <p><b>You:</b> <span id="userText"></span></p>
+    <p><b>Nova:</b> <span id="aiReply"></span></p>
+
+    <script>
+      const apiKey = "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"; // 
+
+      function startListening() {
+        const recognition = new webkitSpeechRecognition();
+        recognition.lang = "en-US";
+        recognition.start();
+
+        recognition.onresult = function (event) {
+          const userText = event.results[0][0].transcript;
+          document.getElementById("userText").textContent = userText;
+          askOpenAI(userText);
+        };
+      }
+
+      async function askOpenAI(message) {
+        const response = await fetch("https://api.openai.com/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model: "gpt-3.5-turbo",
+            messages: [{ role: "user", content: message }]
+          })
+        });
+
+        const data = await response.json();
+        const reply = data.choices[0].message.content;
+        document.getElementById("aiReply").textContent = reply;
+
+        // Speak reply
+        const utter = new SpeechSynthesisUtterance(reply);
+        speechSynthesis.speak(utter);
+      }
+    </script>
+  </body>
+</html>
